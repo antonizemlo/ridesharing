@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Ridesharing.Mobile.Views.LoginPage"
+             BackgroundColor="{AppThemeBinding Light=#F7F7EF, Dark=#11271D}"
+             NavigationPage.HasNavigationBar="False"
+             Shell.NavBarIsVisible="False">
+    <Grid>
+        <ScrollView>
+            <Grid Padding="24,20,24,28"
+                  MaximumWidthRequest="480"
+                  RowSpacing="0"
+                  HorizontalOptions="Fill">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="44" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="24" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="18" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="16" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Border WidthRequest="40"
+                            HeightRequest="40"
+                            HorizontalOptions="Start"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 13"
+                            BackgroundColor="{AppThemeBinding Light=#17634F, Dark=#2A4A3E}">
+                        <Label Text="R"
+                               TextColor="{AppThemeBinding Light=White, Dark=#F0F5EC}"
+                               FontAttributes="Bold"
+                               FontSize="18"
+                               HorizontalTextAlignment="Center"
+                               VerticalTextAlignment="Center" />
+                    </Border>
+
+                    <HorizontalStackLayout HorizontalOptions="End"
+                                           Spacing="8"
+                                           VerticalOptions="Center">
+                        <Border HeightRequest="32"
+                                Padding="12,0"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 16"
+                                BackgroundColor="{AppThemeBinding Light=#E3F1E9, Dark=#233D33}">
+                            <Label Text="Białystok"
+                                   TextColor="{AppThemeBinding Light=#17634F, Dark=#ADC3B8}"
+                                   FontAttributes="Bold"
+                                   FontSize="12"
+                                   VerticalTextAlignment="Center" />
+                        </Border>
+
+                        <Border WidthRequest="40"
+                                HeightRequest="40"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 20"
+                                BackgroundColor="{AppThemeBinding Light=#E3F1E9, Dark=#233D33}">
+                            <Label x:Name="ThemeIcon"
+                                   Text="☾"
+                                   TextColor="{AppThemeBinding Light=#17634F, Dark=#F0F5EC}"
+                                   FontSize="19"
+                                   FontAttributes="Bold"
+                                   HorizontalTextAlignment="Center"
+                                   VerticalTextAlignment="Center" />
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnThemeTapped" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </HorizontalStackLayout>
+                </Grid>
+
+                <VerticalStackLayout Grid.Row="1"
+                                     Margin="0,42,0,0"
+                                     Spacing="6">
+                    <Label Text="WSPÓLNE DOJAZDY"
+                           FontAttributes="Bold"
+                           FontSize="11"
+                           CharacterSpacing="2"
+                           TextColor="{AppThemeBinding Light=#17634F, Dark=#9DE8C7}" />
+                    <Label Text="Dobrze, że jesteś."
+                           FontAttributes="Bold"
+                           FontSize="32"
+                           TextColor="{AppThemeBinding Light=#162C27, Dark=#F0F5EC}" />
+                    <Label Text="Zaloguj się i ruszaj razem z innymi."
+                           FontSize="15"
+                           TextColor="{AppThemeBinding Light=#5B7067, Dark=#ADC3B8}" />
+                </VerticalStackLayout>
+
+                <Border Grid.Row="3"
+                        Stroke="{AppThemeBinding Light=#DDE7DF, Dark=#354B42}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 20"
+                        BackgroundColor="{AppThemeBinding Light=White, Dark=#1B2A24}"
+                        Padding="20"
+                        Shadow="{Shadow Brush=#18000000, Radius=18, Opacity=0.14, Offset='0,8'}">
+                    <VerticalStackLayout Spacing="16">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Logowanie"
+                                   FontAttributes="Bold"
+                                   FontSize="21"
+                                   TextColor="{AppThemeBinding Light=#162C27, Dark=#F0F5EC}" />
+                            <Label Text="Wprowadź dane do swojego konta"
+                                   FontSize="13"
+                                   TextColor="{AppThemeBinding Light=#718178, Dark=#ADC3B8}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="7">
+                            <Label Text="Adres e-mail"
+                                   FontAttributes="Bold"
+                                   FontSize="14"
+                                   TextColor="{AppThemeBinding Light=#162C27, Dark=#F0F5EC}" />
+                            <Border x:Name="EmailBorder"
+                                    Stroke="{AppThemeBinding Light=#DDE7DF, Dark=#354B42}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 12"
+                                    BackgroundColor="{AppThemeBinding Light=#F7F8F3, Dark=#111D19}"
+                                    Padding="14,0"
+                                    HeightRequest="52">
+                                <Entry x:Name="EmailEntry"
+                                       Placeholder="np. aleks@example.com"
+                                       PlaceholderColor="{AppThemeBinding Light=#7B8D84, Dark=#83988E}"
+                                       TextColor="{AppThemeBinding Light=#162C27, Dark=#F0F5EC}"
+                                       Keyboard="Email"
+                                       ReturnType="Next"
+                                       ClearButtonVisibility="WhileEditing"
+                                       BackgroundColor="Transparent"
+                                       VerticalOptions="Fill"
+                                       Completed="OnEmailCompleted" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="7">
+                            <Label Text="Hasło"
+                                   FontAttributes="Bold"
+                                   FontSize="14"
+                                   TextColor="{AppThemeBinding Light=#162C27, Dark=#F0F5EC}" />
+                            <Border x:Name="PasswordBorder"
+                                    Stroke="{AppThemeBinding Light=#DDE7DF, Dark=#354B42}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 12"
+                                    BackgroundColor="{AppThemeBinding Light=#F7F8F3, Dark=#111D19}"
+                                    Padding="14,0"
+                                    HeightRequest="52">
+                                <Grid ColumnDefinitions="*,44"
+                                      ColumnSpacing="4">
+                                    <Entry x:Name="PasswordEntry"
+                                           Grid.Column="0"
+                                           Placeholder="Wpisz hasło"
+                                           PlaceholderColor="{AppThemeBinding Light=#7B8D84, Dark=#83988E}"
+                                           TextColor="{AppThemeBinding Light=#162C27, Dark=#F0F5EC}"
+                                           IsPassword="True"
+                                           ReturnType="Done"
+                                           BackgroundColor="Transparent"
+                                           VerticalOptions="Fill"
+                                           Completed="OnPasswordCompleted" />
+                                    <Label x:Name="PasswordVisibilityIcon"
+                                           Grid.Column="1"
+                                           Text="◉"
+                                           TextColor="{AppThemeBinding Light=#718178, Dark=#ADC3B8}"
+                                           FontSize="16"
+                                           HorizontalTextAlignment="Center"
+                                           VerticalTextAlignment="Center">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnPasswordVisibilityTapped" />
+                                        </Label.GestureRecognizers>
+                                    </Label>
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Button Text="Zaloguj się"
+                                Clicked="OnLoginClicked"
+                                BackgroundColor="{AppThemeBinding Light=#17634F, Dark=#9DE8C7}"
+                                TextColor="{AppThemeBinding Light=White, Dark=#11271D}"
+                                FontAttributes="Bold"
+                                FontSize="16"
+                                HeightRequest="52"
+                                CornerRadius="12"
+                                Margin="0,4,0,0" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Row="5"
+                        HeightRequest="54"
+                        Stroke="{AppThemeBinding Light=#DDE7DF, Dark=#354B42}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 14"
+                        BackgroundColor="{AppThemeBinding Light=#EDF5EF, Dark=#233D33}"
+                        Padding="12,0">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnRegisterTapped" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout HorizontalOptions="Center"
+                                           VerticalOptions="Center"
+                                           Spacing="5">
+                        <Label Text="Nie masz konta?"
+                               TextColor="{AppThemeBinding Light=#4F665C, Dark=#ADC3B8}"
+                               FontSize="14" />
+                        <Label Text="Zarejestruj się"
+                               TextColor="{AppThemeBinding Light=#17634F, Dark=#9DE8C7}"
+                               FontAttributes="Bold"
+                               FontSize="14" />
+                    </HorizontalStackLayout>
+                </Border>
+
+                <Label Grid.Row="7"
+                       Text="Przeglądaj bez konta"
+                       TextColor="{AppThemeBinding Light=#17634F, Dark=#9DE8C7}"
+                       FontAttributes="Bold"
+                       FontSize="14"
+                       Padding="10"
+                       HorizontalTextAlignment="Center"
+                       HorizontalOptions="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnBrowseTapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </Grid>
+        </ScrollView>
+    </Grid>
+</ContentPage>

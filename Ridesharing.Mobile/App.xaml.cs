@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Ridesharing.Mobile.Views;
 
 namespace Ridesharing.Mobile
 {
@@ -11,7 +12,7 @@ namespace Ridesharing.Mobile
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            return new Window(new AppShell());
+            return new Window(new NavigationPage(new LoginPage()));
         }
     }
 }
