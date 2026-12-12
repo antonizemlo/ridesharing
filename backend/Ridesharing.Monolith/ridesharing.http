@@ -1,6 +1,0 @@
-@ridesharing_HostAddress = http://localhost:5076
-
-GET {{ridesharing_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
