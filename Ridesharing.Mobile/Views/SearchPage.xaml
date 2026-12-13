@@ -1,19 +1,22 @@
 <?xml version="1.0" encoding="utf-8" ?>
+
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:controls="clr-namespace:Ridesharing.Mobile.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Ridesharing.Mobile.Views.SearchPage"
-             Title="SearchPage">
+             Title="Szukaj">
+
     <VerticalStackLayout Padding="20" Spacing="15">
 
         <Label Text="Wyszukaj przejazd"
-           FontSize="24"
-           FontAttributes="Bold"
-           TextColor="{StaticResource Secondary}"/>
+               FontSize="24"
+               FontAttributes="Bold"
+               TextColor="{StaticResource PrimaryDarkText}"/>
 
         <controls:CustomEntry />
 
         <controls:CustomButton />
 
     </VerticalStackLayout>
+
 </ContentPage>

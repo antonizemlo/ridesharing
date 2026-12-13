@@ -6,18 +6,20 @@
 
     <Frame Padding="15"
            CornerRadius="12"
-           BackgroundColor="White"
-           BorderColor="#E5E7EB">
+           BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource OffBlack}}"
+           BorderColor="{StaticResource Gray200}">
 
         <VerticalStackLayout Spacing="8">
+
             <Label Text="Przejazd"
                    FontSize="18"
                    FontAttributes="Bold"
-                   TextColor="#1F2937"/>
+                   TextColor="{AppThemeBinding Light={StaticResource PrimaryDarkText}, Dark={StaticResource White}}"/>
 
             <Label Text="Informacje o przejeździe"
                    FontSize="14"
-                   TextColor="#6B7280"/>
+                   TextColor="{StaticResource Gray500}"/>
+
         </VerticalStackLayout>
 
     </Frame>

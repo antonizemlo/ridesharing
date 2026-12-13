@@ -5,9 +5,10 @@
              x:Class="Ridesharing.Mobile.Controls.CustomButton">
 
     <Button Text="Przycisk"
-            BackgroundColor="{StaticResource Primary}"
-            TextColor="{StaticResource White}"
-            CornerRadius="10"
+            BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource Secondary}}"
+            TextColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}"
+            CornerRadius="12"
+            FontSize="16"
             HeightRequest="50"/>
 
 </ContentView>

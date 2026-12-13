@@ -5,8 +5,8 @@
              x:Class="Ridesharing.Mobile.Controls.CustomEntry">
 
     <Entry Placeholder="Wpisz tekst"
-           BackgroundColor="{StaticResource White}"
-           TextColor="{StaticResource Gray900}"
+           BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource OffBlack}}"
+           TextColor="{AppThemeBinding Light={StaticResource PrimaryDarkText}, Dark={StaticResource White}}"
            PlaceholderColor="{StaticResource Gray500}"
            HeightRequest="50"/>
 

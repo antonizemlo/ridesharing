@@ -4,31 +4,36 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <Color x:Key="Primary">#2563EB</Color>
-    <Color x:Key="PrimaryDark">#1D4ED8</Color>
-    <Color x:Key="PrimaryDarkText">#172554</Color>
-    <Color x:Key="Secondary">#1E293B</Color>
-    <Color x:Key="SecondaryDarkText">#334155</Color>
-    <Color x:Key="Tertiary">#DBEAFE</Color>
+    <!-- Kolory główne -->
+    <Color x:Key="Primary">#246B55</Color>
+    <Color x:Key="PrimaryDark">#194F40</Color>
+    <Color x:Key="PrimaryDarkText">#173D32</Color>
+    <Color x:Key="Secondary">#DDEFE5</Color>
+    <Color x:Key="SecondaryDarkText">#476458</Color>
+    <Color x:Key="Tertiary">#EAF4ED</Color>
 
+    <!-- Kolory podstawowe -->
     <Color x:Key="White">#FFFFFF</Color>
-    <Color x:Key="Black">#000000</Color>
+    <Color x:Key="Black">#101A16</Color>
     <Color x:Key="Magenta">#D600AA</Color>
-    <Color x:Key="MidnightBlue">#172554</Color>
-    <Color x:Key="OffBlack">#1F2937</Color>
+    <Color x:Key="MidnightBlue">#173D32</Color>
+    <Color x:Key="OffBlack">#1C2923</Color>
 
-    <Color x:Key="Gray100">#F8FAFC</Color>
-    <Color x:Key="Gray200">#E2E8F0</Color>
-    <Color x:Key="Gray300">#CBD5E1</Color>
-    <Color x:Key="Gray400">#94A3B8</Color>
-    <Color x:Key="Gray500">#64748B</Color>
-    <Color x:Key="Gray600">#475569</Color>
-    <Color x:Key="Gray900">#1E293B</Color>
-    <Color x:Key="Gray950">#0F172A</Color>
+    <!-- Odcienie szarości -->
+    <Color x:Key="Gray100">#F7F7EF</Color>
+    <Color x:Key="Gray200">#E8EDE7</Color>
+    <Color x:Key="Gray300">#CFD9D1</Color>
+    <Color x:Key="Gray400">#A5B5AA</Color>
+    <Color x:Key="Gray500">#788B7F</Color>
+    <Color x:Key="Gray600">#52665A</Color>
+    <Color x:Key="Gray900">#1C2923</Color>
+    <Color x:Key="Gray950">#101A16</Color>
 
-    <Color x:Key="Success">#16A34A</Color>
-    <Color x:Key="Error">#DC2626</Color>
+    <!-- Komunikaty -->
+    <Color x:Key="Success">#246B55</Color>
+    <Color x:Key="Error">#C65B55</Color>
 
+    <!-- Pędzle -->
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
     <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
     <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
