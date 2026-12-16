@@ -15,7 +15,9 @@ public static class GeoModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("Ridesharing.Monolith");
+        var connectionString = configuration.GetConnectionString("ridesharingdb")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL connection string 'ridesharingdb' is missing.");
 
         // Configure EF Core with PostGIS (NetTopologySuite) and module-scoped migration history.
         services.AddDbContext<GeoDbContext>(options =>

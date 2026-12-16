@@ -18,8 +18,9 @@ public static class UsersModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration
-            .GetConnectionString("Ridesharing.Monolith");
+        var connectionString = configuration.GetConnectionString("ridesharingdb")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL connection string 'ridesharingdb' is missing.");
 
         services.AddDbContext<UsersDbContext>(options =>
             options.UseNpgsql(
@@ -59,7 +60,7 @@ public static class UsersModule
                      !string.IsNullOrWhiteSpace(x.Audience) &&
                      !string.IsNullOrWhiteSpace(x.SigningKey) &&
                      Encoding.UTF8.GetByteCount(x.SigningKey) >= 32 &&
-                     x.ExpirationMinutes is >= 1 and <= 60,
+                     x.ExpirationMinutes is >= 1 and <= 1440,
                 "Invalid JWT configuration.")
             .ValidateOnStart();
 
