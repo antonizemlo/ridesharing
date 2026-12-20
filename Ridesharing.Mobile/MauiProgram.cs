@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
+using Ridesharing.Mobile.Services;
 using Ridesharing.Mobile.ViewModels;
+using Ridesharing.Mobile.Views;
 
 namespace Ridesharing.Mobile
 {
@@ -22,9 +24,28 @@ namespace Ridesharing.Mobile
             builder.Services.AddTransient<MyRidesViewModel>();
             builder.Services.AddTransient<ProfileViewModel>();
 
-#if DEBUG
+            // Pages
+            builder.Services.AddTransient<SearchPage>();
+
+            // Shell
+            builder.Services.AddSingleton<AppShell>();
+
+            // API
+            #if DEBUG
+                        builder.Services.AddSingleton<IRidesharingApi, MockRidesharingApi>();
+            #else
+            builder.Services.AddRefitClient<IRidesharingApi>()
+                .ConfigureHttpClient(client =>
+                {
+                    client.BaseAddress = new Uri("https://example.com");
+                });
+            #endif
+
+            builder.Services.AddSingleton<RideService>();
+
+            #if DEBUG
             builder.Logging.AddDebug();
-#endif
+            #endif
 
             return builder.Build();
         }

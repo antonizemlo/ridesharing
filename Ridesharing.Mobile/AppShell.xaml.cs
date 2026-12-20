@@ -1,10 +1,13 @@
-﻿namespace Ridesharing.Mobile
+﻿using Ridesharing.Mobile.Views;
+
+namespace Ridesharing.Mobile;
+
+public partial class AppShell : Shell
 {
-    public partial class AppShell : Shell
+    public AppShell(SearchPage searchPage)
     {
-        public AppShell()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+
+        SearchShellContent.Content = searchPage;
     }
 }

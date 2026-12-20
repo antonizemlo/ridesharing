@@ -6,17 +6,56 @@
              x:Class="Ridesharing.Mobile.Views.SearchPage"
              Title="Szukaj">
 
-    <VerticalStackLayout Padding="20" Spacing="15">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
 
-        <Label Text="Wyszukaj przejazd"
-               FontSize="24"
-               FontAttributes="Bold"
-               TextColor="{StaticResource PrimaryDarkText}"/>
+            <Label Text="Wyszukaj przejazd"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource PrimaryDarkText}"/>
 
-        <controls:CustomEntry />
+            <controls:CustomEntry />
 
-        <controls:CustomButton />
+            <controls:CustomButton />
 
-    </VerticalStackLayout>
+            <Label Text="Dostępne przejazdy"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   Margin="0,15,0,0"/>
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}"
+                               HorizontalOptions="Center"/>
+
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="Red"
+                   IsVisible="{Binding HasError}"/>
+
+            <Button Text="Spróbuj ponownie"
+                    Command="{Binding LoadRidesCommand}"
+                    IsVisible="{Binding HasError}"/>
+
+            <CollectionView ItemsSource="{Binding Rides}"
+                            EmptyView="Brak dostępnych przejazdów">
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="15"
+                                Margin="0,5"
+                                Stroke="{StaticResource Primary}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 10">
+
+                            <Label Text="{Binding .}"
+                                   FontSize="16"/>
+
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
 
 </ContentPage>

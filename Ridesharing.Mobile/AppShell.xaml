@@ -10,8 +10,8 @@
     <TabBar>
 
         <ShellContent
+            x:Name="SearchShellContent"
             Title="Szukaj"
-            ContentTemplate="{DataTemplate views:SearchPage}"
             Route="SearchPage" />
 
         <ShellContent
