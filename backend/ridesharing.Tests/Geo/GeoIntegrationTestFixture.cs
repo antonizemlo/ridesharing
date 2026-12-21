@@ -16,7 +16,7 @@ public sealed class GeoIntegrationTestFixture : IAsyncLifetime
     private IContainer _meilisearchContainer = null!;
     private WebApplicationFactory<Program> _factory = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var osrmDataPath = FindAppHostDataDirectory("osrm");
         var meilisearchDataPath = FindAppHostDataDirectory("meilisearch");
@@ -64,7 +64,9 @@ public sealed class GeoIntegrationTestFixture : IAsyncLifetime
         _factory = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(builder =>
             {
-                builder.UseSetting("ConnectionStrings:Ridesharing.Monolith", _postgresContainer.GetConnectionString());
+                builder.UseSetting("ConnectionStrings:ridesharingdb", _postgresContainer.GetConnectionString());
+                // Users module validates JWT settings on start; tests must not depend on local user-secrets.
+                builder.UseSetting("Jwt:SigningKey", "integration-tests-signing-key-0123456789");
                 builder.UseSetting("ConnectionStrings:meilisearch", $"Endpoint={meilisearchUrl};MasterKey={meilisearchMasterKey}");
                 builder.UseSetting("Osrm:BaseUrl", osrmBaseUrl);
             });
@@ -90,7 +92,7 @@ public sealed class GeoIntegrationTestFixture : IAsyncLifetime
         await dbContext.Database.ExecuteSqlRawAsync("TRUNCATE TABLE geo.geo_routes;");
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         if (_factory is not null)
         {
