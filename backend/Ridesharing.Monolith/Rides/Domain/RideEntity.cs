@@ -38,15 +38,14 @@ public sealed class RideEntity
         decimal price,
         DateTimeOffset now)
     {
-        EnsureValidDeparture(departureAtUtc, now);
-        EnsureValidSeats(seats);
-        EnsureValidPrice(price);
+        EnsureValidOffer(departureAtUtc, seats, price, now);
 
         var ride = new RideEntity
         {
             Id = Guid.NewGuid(),
             DriverId = driverId,
-            DepartureAtUtc = departureAtUtc,
+            // timestamptz stores UTC; clients may send any offset.
+            DepartureAtUtc = departureAtUtc.ToUniversalTime(),
             TotalSeats = seats,
             AvailableSeats = seats,
             Price = price,
@@ -56,6 +55,14 @@ public sealed class RideEntity
 
         ride.SetRoute(route);
         return ride;
+    }
+
+    // RB-01; lets callers validate the offer before saving its route in the Geo module.
+    public static void EnsureValidOffer(DateTimeOffset departureAtUtc, int seats, decimal price, DateTimeOffset now)
+    {
+        EnsureValidDeparture(departureAtUtc, now);
+        EnsureValidSeats(seats);
+        EnsureValidPrice(price);
     }
 
     public bool IsDriver(Guid userId)
@@ -121,24 +128,12 @@ public sealed class RideEntity
         bool hasOpenBookings,
         DateTimeOffset now)
     {
-        EnsureIsOpenForBookings(now);
-
-        var changesLockedDetails =
-            route is not null ||
-            (departureAtUtc is not null && departureAtUtc != DepartureAtUtc) ||
-            (seats is not null && seats != TotalSeats);
-
-        if (changesLockedDetails && hasOpenBookings)
-        {
-            throw new RidesDomainException(
-                RidesErrorCode.RideHasBookings,
-                "Route, departure time and seats can't be changed once the ride has bookings.");
-        }
+        EnsureCanUpdate(route is not null, departureAtUtc, seats, hasOpenBookings, now);
 
         if (departureAtUtc is not null)
         {
             EnsureValidDeparture(departureAtUtc.Value, now);
-            DepartureAtUtc = departureAtUtc.Value;
+            DepartureAtUtc = departureAtUtc.Value.ToUniversalTime();
         }
 
         if (seats is not null)
@@ -159,6 +154,29 @@ public sealed class RideEntity
         if (route is not null)
         {
             SetRoute(route);
+        }
+    }
+
+    // Lets callers check RB-06 before saving a new route in the Geo module.
+    public void EnsureCanUpdate(
+        bool changesRoute,
+        DateTimeOffset? departureAtUtc,
+        int? seats,
+        bool hasOpenBookings,
+        DateTimeOffset now)
+    {
+        EnsureIsOpenForBookings(now);
+
+        var changesLockedDetails =
+            changesRoute ||
+            (departureAtUtc is not null && departureAtUtc != DepartureAtUtc) ||
+            (seats is not null && seats != TotalSeats);
+
+        if (changesLockedDetails && hasOpenBookings)
+        {
+            throw new RidesDomainException(
+                RidesErrorCode.RideHasBookings,
+                "Route, departure time and seats can't be changed once the ride has bookings.");
         }
     }
 

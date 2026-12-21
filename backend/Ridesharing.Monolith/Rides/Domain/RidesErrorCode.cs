@@ -24,5 +24,8 @@ public enum RidesErrorCode
     BookingAlreadyExists,
     BookingNotPending,
     BookingNotCancellable,
-    RideHasBookings
+    RideHasBookings,
+
+    // Someone else changed the same ride meanwhile; the client should reload and retry.
+    ConcurrentUpdate
 }
