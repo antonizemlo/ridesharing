@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using Ridesharing.Monolith.Notifications.Infrastructure.Postgres;
 using Ridesharing.Monolith.Notifications.Infrastructure.RabbitMq;
 using Ridesharing.Monolith.Notifications.Infrastructure.Smtp;
 using Ridesharing.Monolith.Notifications.Service;
@@ -11,6 +13,16 @@ public static class NotificationsModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        var connectionString = configuration.GetConnectionString("ridesharingdb")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL connection string 'ridesharingdb' is missing.");
+
+        // Module-scoped migration history, same as other modules.
+        services.AddDbContext<NotificationsDbContext>(options =>
+            options.UseNpgsql(
+                connectionString,
+                npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", "notifications")));
+
         // SMTP server comes from the "smtp" connection string (Mailpit locally via Aspire),
         // sender identity from the "Smtp" configuration section.
         services.AddOptions<SmtpOptions>()

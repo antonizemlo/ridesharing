@@ -1,4 +1,6 @@
+using Microsoft.EntityFrameworkCore;
 using Ridesharing.Monolith.Notifications.Domain;
+using Ridesharing.Monolith.Notifications.Infrastructure.Postgres;
 using Ridesharing.Monolith.Notifications.Service.Adapters;
 using Ridesharing.Monolith.Notifications.Service.Dto.Request;
 using Ridesharing.Monolith.Notifications.Service.Dto.Response;
@@ -8,6 +10,7 @@ using Ridesharing.Monolith.Users.Api;
 namespace Ridesharing.Monolith.Notifications.Service;
 
 public sealed class NotificationService(
+    NotificationsDbContext dbContext,
     UsersApi usersApi,
     IEmailSenderAdapter emailSender,
     ILogger<NotificationService> logger) : INotificationService
@@ -74,10 +77,23 @@ public sealed class NotificationService(
         CancellationToken cancellationToken)
     {
         var sentCount = 0;
+        var alreadySentCount = 0;
         var missingRecipientIds = new List<Guid>();
 
         foreach (var recipientId in recipientIds)
         {
+            // RabbitMQ delivers at least once and retries resend the whole event,
+            // so recipients who already got this event's email are skipped.
+            if (await IsAlreadySentAsync(eventId, recipientId, cancellationToken))
+            {
+                logger.LogInformation(
+                    "Skipping {NotificationType} notification for event {EventId}: already sent to recipient {RecipientId}.",
+                    type, eventId, recipientId);
+
+                alreadySentCount++;
+                continue;
+            }
+
             var contact = await usersApi.GetUserContactAsync(recipientId, cancellationToken);
 
             if (contact is null)
@@ -92,6 +108,7 @@ public sealed class NotificationService(
 
             var message = new EmailMessage(contact.Email, contact.Name, buildContent(contact.Name));
             await emailSender.SendAsync(message, cancellationToken);
+            await MarkAsSentAsync(eventId, recipientId, type, cancellationToken);
             sentCount++;
 
             // Log ids only, never the email address or message body (RN-06, RN-07).
@@ -100,6 +117,44 @@ public sealed class NotificationService(
                 type, eventId, recipientId);
         }
 
-        return new NotificationResultResponseDto(sentCount, missingRecipientIds);
+        return new NotificationResultResponseDto(sentCount, alreadySentCount, missingRecipientIds);
+    }
+
+    private Task<bool> IsAlreadySentAsync(Guid eventId, Guid recipientId, CancellationToken cancellationToken)
+    {
+        return dbContext.SentNotifications
+            .AnyAsync(x => x.EventId == eventId && x.RecipientId == recipientId, cancellationToken);
+    }
+
+    // Recorded right after sending; a crash in between can still cause one duplicate email (at-least-once).
+    private async Task MarkAsSentAsync(
+        Guid eventId, Guid recipientId, NotificationType type, CancellationToken cancellationToken)
+    {
+        dbContext.SentNotifications.Add(new SentNotificationEntity
+        {
+            EventId = eventId,
+            RecipientId = recipientId,
+            Type = type,
+            SentAtUtc = DateTimeOffset.UtcNow
+        });
+
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            dbContext.ChangeTracker.Clear();
+
+            // Another consumer processed the same event concurrently and recorded it first; anything else is a real error.
+            if (!await IsAlreadySentAsync(eventId, recipientId, cancellationToken))
+            {
+                throw;
+            }
+        }
+        finally
+        {
+            dbContext.ChangeTracker.Clear();
+        }
     }
 }
