@@ -4,8 +4,10 @@ using Ridesharing.Monolith.Shared.Events;
 
 namespace Ridesharing.Monolith.Shared.Messaging.RabbitMq;
 
+// IConnection is resolved on first publish, not in the constructor: Aspire connects while resolving it,
+// so an unavailable broker must fail the publish (which callers handle), not the services that depend on it.
 public sealed class RabbitMqEventPublisherAdapter(
-    IConnection connection,
+    IServiceProvider serviceProvider,
     IOptions<RabbitMqOptions> options,
     ILogger<RabbitMqEventPublisherAdapter> logger) : IEventPublisherAdapter
 {
@@ -21,6 +23,8 @@ public sealed class RabbitMqEventPublisherAdapter(
         var channelOptions = new CreateChannelOptions(
             publisherConfirmationsEnabled: true,
             publisherConfirmationTrackingEnabled: true);
+
+        var connection = serviceProvider.GetRequiredService<IConnection>();
 
         await using var channel = await connection.CreateChannelAsync(channelOptions, cancellationToken);
 
