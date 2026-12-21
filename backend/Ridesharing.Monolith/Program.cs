@@ -8,6 +8,7 @@ using Ridesharing.Monolith.Users;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddMeilisearchClient("meilisearch");
+builder.AddRabbitMQClient("rabbitmq");
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();

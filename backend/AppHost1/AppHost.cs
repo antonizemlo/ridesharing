@@ -25,13 +25,24 @@ var meilisearch = builder.AddMeilisearch("meilisearch", masterKey: masterKey, po
     .WithEnvironment("MEILI_IGNORE_DUMP_IF_DB_EXISTS", "true")
     .WithDataVolume();
 
-// Main API project wired to Postgres, Meilisearch, and OSRM.
+// RabbitMQ event bus for ride and booking events; management UI for local debugging.
+var rabbitmq = builder.AddRabbitMQ("rabbitmq")
+    .WithManagementPlugin();
+
+// Mailpit as a local SMTP server; sent emails are visible in its web UI.
+var mailpit = builder.AddMailPit("mailpit");
+
+// Main API project wired to Postgres, Meilisearch, OSRM, RabbitMQ, and Mailpit.
 builder.AddProject<Projects.Ridesharing_Monolith>("RidesharingMonolith")
     .WithReference(ridesharingDb)
     .WaitFor(ridesharingDb)
     .WithReference(meilisearch)
     .WaitFor(meilisearch)
     .WithEnvironment("Osrm__BaseUrl", osrm.GetEndpoint("http"))
-    .WaitFor(osrm);
+    .WaitFor(osrm)
+    .WithReference(rabbitmq)
+    .WaitFor(rabbitmq)
+    .WithReference(mailpit)
+    .WaitFor(mailpit);
 
 builder.Build().Run();
