@@ -1,4 +1,6 @@
+using Ridesharing.Monolith.Notifications.Infrastructure.RabbitMq;
 using Ridesharing.Monolith.Notifications.Infrastructure.Smtp;
+using Ridesharing.Monolith.Notifications.Service;
 using Ridesharing.Monolith.Notifications.Service.Adapters;
 
 namespace Ridesharing.Monolith.Notifications;
@@ -30,6 +32,23 @@ public static class NotificationsModule
             .ValidateOnStart();
 
         services.AddSingleton<IEmailSenderAdapter, SmtpEmailSenderAdapter>();
+
+        services.AddOptions<RabbitMqNotificationsOptions>()
+            .Bind(configuration.GetSection(RabbitMqNotificationsOptions.SectionName))
+            .Validate(
+                x => !string.IsNullOrWhiteSpace(x.QueueName) &&
+                     !string.IsNullOrWhiteSpace(x.RetryQueueName) &&
+                     !string.IsNullOrWhiteSpace(x.DeadLetterQueueName) &&
+                     x.RetryDelaySeconds > 0 &&
+                     x.MaxAttempts > 0 &&
+                     x.ReconnectDelaySeconds > 0,
+                "Invalid notifications RabbitMQ configuration.")
+            .ValidateOnStart();
+
+        services.AddScoped<INotificationService, NotificationService>();
+
+        // Consumes ride and booking events from RabbitMQ and sends the emails.
+        services.AddHostedService<RabbitMqNotificationsConsumer>();
 
         return services;
     }
