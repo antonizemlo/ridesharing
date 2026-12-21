@@ -30,6 +30,7 @@ var rabbitmq = builder.AddRabbitMQ("rabbitmq")
     .WithManagementPlugin();
 
 // Mailpit as a local SMTP server; sent emails are visible in its web UI.
+// Exposed to the app under the neutral "smtp" connection name, so production can point it at a real SMTP server.
 var mailpit = builder.AddMailPit("mailpit");
 
 // Main API project wired to Postgres, Meilisearch, OSRM, RabbitMQ, and Mailpit.
@@ -42,7 +43,7 @@ builder.AddProject<Projects.Ridesharing_Monolith>("RidesharingMonolith")
     .WaitFor(osrm)
     .WithReference(rabbitmq)
     .WaitFor(rabbitmq)
-    .WithReference(mailpit)
+    .WithReference(mailpit, connectionName: "smtp")
     .WaitFor(mailpit);
 
 builder.Build().Run();
