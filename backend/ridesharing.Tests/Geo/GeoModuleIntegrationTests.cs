@@ -246,4 +246,27 @@ public sealed class GeoModuleIntegrationTests(GeoIntegrationTestFixture fixture)
         var missingResponse = await client.GetAsync($"/api/geo/routes/{Guid.NewGuid()}");
         Assert.Equal(HttpStatusCode.NotFound, missingResponse.StatusCode);
     }
+
+    [Fact]
+    public async Task GetRouteAsync_ReturnsSavedRouteWithAddresses_AndNullForUnknownId()
+    {
+        await fixture.ResetDatabaseAsync();
+        await using var scope = fixture.CreateScope();
+        var geoApi = scope.ServiceProvider.GetRequiredService<GeoApi>();
+
+        var savedRouteId = await geoApi.SaveRouteAsync(BialystokEastId, BialystokWestId);
+
+        var route = await geoApi.GetRouteAsync(savedRouteId);
+
+        Assert.NotNull(route);
+        Assert.Equal(savedRouteId, route.Id);
+        Assert.Equal(BialystokEastLabel, route.StartAddress);
+        Assert.Equal(BialystokWestLabel, route.EndAddress);
+        Assert.Equal(53.140689, route.StartPoint.Latitude, precision: 5);
+        Assert.Equal(23.140615, route.EndPoint.Longitude, precision: 5);
+        Assert.True(route.RoutePoints.Count > 2);
+        Assert.True(route.DistanceMeters > 1000);
+
+        Assert.Null(await geoApi.GetRouteAsync(Guid.NewGuid()));
+    }
 }

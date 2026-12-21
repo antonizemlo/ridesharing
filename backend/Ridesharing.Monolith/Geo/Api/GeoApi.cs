@@ -29,6 +29,27 @@ public sealed class GeoApi(
         return response.Id;
     }
 
+    // Returns the saved route (addresses, points, distance, duration) or null when it doesn't exist.
+    public async Task<GeoRoute?> GetRouteAsync(Guid routeId)
+    {
+        var route = await geoService.GetRouteByIdAsync(new GetRouteByIdRequestDto(routeId));
+
+        if (route is null)
+        {
+            return null;
+        }
+
+        return new GeoRoute(
+            route.Id,
+            route.StartAddress,
+            route.EndAddress,
+            new GeoPoint(route.StartPoint.Latitude, route.StartPoint.Longitude),
+            new GeoPoint(route.EndPoint.Latitude, route.EndPoint.Longitude),
+            route.RoutePoints.Select(p => new GeoPoint(p.Latitude, p.Longitude)).ToList(),
+            route.DistanceMeters,
+            route.DurationSeconds);
+    }
+
     // Resolves coordinates for both location IDs from Meilisearch and returns matching route IDs within radiusKilometers.
     public async Task<IReadOnlyList<Guid>> FindRoutesNearbyAsync(
         string startLocationId,
