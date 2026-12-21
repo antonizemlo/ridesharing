@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Ridesharing.Monolith.Geo;
 using Ridesharing.Monolith.Notifications;
+using Ridesharing.Monolith.Rides;
 using Ridesharing.Monolith.Shared.Messaging;
 using Ridesharing.Monolith.Users;
 
@@ -19,6 +20,7 @@ builder.Services.AddMessagingModule(builder.Configuration);
 builder.Services.AddGeoModule(builder.Configuration);
 builder.Services.AddUsersModule(builder.Configuration);
 builder.Services.AddNotificationsModule(builder.Configuration);
+builder.Services.AddRidesModule(builder.Configuration);
 
 var app = builder.Build();
 
