@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Ridesharing.Monolith.Geo;
+using Ridesharing.Monolith.Shared.Messaging;
 using Ridesharing.Monolith.Users;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +14,7 @@ builder.AddRabbitMQClient("rabbitmq");
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
+builder.Services.AddMessagingModule(builder.Configuration);
 builder.Services.AddGeoModule(builder.Configuration);
 builder.Services.AddUsersModule(builder.Configuration);
 
