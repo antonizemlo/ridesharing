@@ -25,6 +25,7 @@ public static class RidesModule
 
         services.AddScoped<RidesEventPublisher>();
         services.AddScoped<IRideService, RideService>();
+        services.AddScoped<IBookingService, BookingService>();
 
         return services;
     }

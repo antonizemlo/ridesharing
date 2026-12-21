@@ -143,34 +143,43 @@ public sealed class RideService(
         CancellationToken cancellationToken = default)
     {
         var now = timeProvider.GetUtcNow();
-        var ride = await FindRideAsync(rideId, cancellationToken);
-        ride.EnsureIsDriver(userId);
+        RideEntity ride;
+        IReadOnlyList<Guid> passengerIds;
 
-        var passengerIds = await GetOpenBookingPassengerIdsAsync(rideId, cancellationToken);
-        var changesRoute = request.StartLocationId is not null || request.DestinationLocationId is not null;
-
-        if (changesRoute &&
-            (string.IsNullOrWhiteSpace(request.StartLocationId) || string.IsNullOrWhiteSpace(request.DestinationLocationId)))
+        await using (var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken))
         {
-            throw new RidesDomainException(
-                RidesErrorCode.InvalidLocation,
-                "Changing the route requires both start and destination locations.");
+            // RB-06: the lock keeps new booking requests out until the change is saved,
+            // so the open-bookings check below can't be outdated.
+            ride = await FindRideForUpdateAsync(rideId, cancellationToken);
+            ride.EnsureIsDriver(userId);
+
+            passengerIds = await GetOpenBookingPassengerIdsAsync(rideId, cancellationToken);
+            var changesRoute = request.StartLocationId is not null || request.DestinationLocationId is not null;
+
+            if (changesRoute &&
+                (string.IsNullOrWhiteSpace(request.StartLocationId) || string.IsNullOrWhiteSpace(request.DestinationLocationId)))
+            {
+                throw new RidesDomainException(
+                    RidesErrorCode.InvalidLocation,
+                    "Changing the route requires both start and destination locations.");
+            }
+
+            // Check RB-06 and value ranges before saving a new route in the Geo module.
+            ride.EnsureCanUpdate(changesRoute, request.DepartureAtUtc, request.Seats, passengerIds.Count > 0, now);
+            RideEntity.EnsureValidOffer(
+                request.DepartureAtUtc ?? ride.DepartureAtUtc,
+                request.Seats ?? ride.TotalSeats,
+                request.Price ?? ride.Price,
+                now);
+
+            var route = changesRoute
+                ? await SaveRouteAsync(request.StartLocationId!, request.DestinationLocationId!)
+                : null;
+
+            ride.Update(route, request.DepartureAtUtc, request.Seats, request.Price, passengerIds.Count > 0, now);
+            await SaveRideAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
         }
-
-        // Check RB-06 and value ranges before saving a new route in the Geo module.
-        ride.EnsureCanUpdate(changesRoute, request.DepartureAtUtc, request.Seats, passengerIds.Count > 0, now);
-        RideEntity.EnsureValidOffer(
-            request.DepartureAtUtc ?? ride.DepartureAtUtc,
-            request.Seats ?? ride.TotalSeats,
-            request.Price ?? ride.Price,
-            now);
-
-        var route = changesRoute
-            ? await SaveRouteAsync(request.StartLocationId!, request.DestinationLocationId!)
-            : null;
-
-        ride.Update(route, request.DepartureAtUtc, request.Seats, request.Price, passengerIds.Count > 0, now);
-        await SaveRideAsync(cancellationToken);
 
         // With open bookings only the price can change; passengers are told about it.
         if (passengerIds.Count > 0)
@@ -188,16 +197,16 @@ public sealed class RideService(
     public async Task CancelAsync(Guid userId, Guid rideId, CancellationToken cancellationToken = default)
     {
         var now = timeProvider.GetUtcNow();
-        var ride = await FindRideAsync(rideId, cancellationToken);
-        ride.EnsureIsDriver(userId);
-        ride.Cancel(now);
-
+        RideEntity ride;
         IReadOnlyList<Guid> passengerIds;
 
         // RB-07: the ride and all its open bookings are cancelled together.
         await using (var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken))
         {
-            // Saving first locks the ride row; a concurrent accept then fails on the ride's status.
+            // The lock makes concurrent requests and accepts wait, then fail on the cancelled ride.
+            ride = await FindRideForUpdateAsync(rideId, cancellationToken);
+            ride.EnsureIsDriver(userId);
+            ride.Cancel(now);
             await SaveRideAsync(cancellationToken);
 
             passengerIds = await GetOpenBookingPassengerIdsAsync(rideId, cancellationToken);
@@ -224,9 +233,9 @@ public sealed class RideService(
         }
     }
 
-    private async Task<RideEntity> FindRideAsync(Guid rideId, CancellationToken cancellationToken)
+    private async Task<RideEntity> FindRideForUpdateAsync(Guid rideId, CancellationToken cancellationToken)
     {
-        return await dbContext.Rides.SingleOrDefaultAsync(r => r.Id == rideId, cancellationToken)
+        return await dbContext.LockRideForUpdate(rideId).SingleOrDefaultAsync(cancellationToken)
             ?? throw RideNotFound(rideId);
     }
 
