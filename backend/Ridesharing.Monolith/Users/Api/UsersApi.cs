@@ -33,4 +33,23 @@ public sealed class UsersApi(
 
         return new UserContact(user.Id, user.Email, user.Name);
     }
+
+    // First names for displaying users to others (e.g. driver on a ride); no emails (RN-06).
+    // Unknown ids are left out of the result.
+    public async Task<IReadOnlyDictionary<Guid, string>> GetUserNamesAsync(
+        IEnumerable<Guid> userIds,
+        CancellationToken cancellationToken = default)
+    {
+        var ids = userIds.Distinct().ToList();
+
+        if (ids.Count == 0)
+        {
+            return new Dictionary<Guid, string>();
+        }
+
+        return await dbContext.Users
+            .AsNoTracking()
+            .Where(x => ids.Contains(x.Id))
+            .ToDictionaryAsync(x => x.Id, x => x.Name, cancellationToken);
+    }
 }
